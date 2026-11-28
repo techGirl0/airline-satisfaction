@@ -25,8 +25,8 @@ from src.preprocessing import (
     prepare_inference_frame,
 )
 
-DATA_DIR = REPO_ROOT / "datasets"
-ARTIFACTS_DIR = REPO_ROOT / "artifacts"
+DATA_DIR = REPO_ROOT / "data"
+ARTIFACTS_DIR = REPO_ROOT / "models"
 MODEL_PATH = ARTIFACTS_DIR / "rf_tuned_pipeline.joblib"
 METRICS_PATH = ARTIFACTS_DIR / "model_metrics.json"
 
@@ -518,7 +518,7 @@ def render_performance_page() -> None:
     metrics = load_metrics()
     if metrics is None:
         st.error(
-            "Evaluation artifact `artifacts/model_metrics.json` not found. "
+            "Evaluation artifact `models/model_metrics.json` not found. "
             "Run `python train_model.py` to generate model metrics."
         )
         return

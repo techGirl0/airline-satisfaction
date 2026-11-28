@@ -1,11 +1,7 @@
-"""Reusable training and export script for the Airline Passenger Satisfaction app.
+"""Script to train all models, compute evaluation metrics, and save the final pipeline.
 
-Reproduces the five models evaluated in the notebook (Logistic Regression,
-Decision Tree Default/Tuned, Random Forest Default/Tuned), computes 5-fold CV
-and test-set evaluation metrics, ROC/PR curves, confusion matrices, and feature
-importances, and exports:
-  - artifacts/rf_tuned_pipeline.joblib  (production tuned Random Forest pipeline)
-  - artifacts/model_metrics.json        (evaluation summary for the Streamlit dashboard)
+Run:  python train_model.py
+Outputs: artifacts/rf_tuned_pipeline.joblib and artifacts/model_metrics.json
 """
 
 from __future__ import annotations
@@ -73,7 +69,6 @@ DT_TUNED_PARAMS = {
 
 
 def build_rf_tuned_pipeline() -> Pipeline:
-    """Build the winning tuned Random Forest pipeline."""
     return Pipeline(
         [
             ("prep", build_tree_preprocessor()),
@@ -83,7 +78,7 @@ def build_rf_tuned_pipeline() -> Pipeline:
 
 
 def build_all_pipelines() -> dict[str, Pipeline]:
-    """Build all five models compared in the notebook."""
+    # same 5 models from the notebook
     return {
         "Logistic Regression": Pipeline(
             [
@@ -122,7 +117,7 @@ def build_all_pipelines() -> dict[str, Pipeline]:
 
 
 def _downsample_curve(x: np.ndarray, y: np.ndarray, max_points: int = 200) -> tuple[list[float], list[float]]:
-    """Uniformly subsample a curve while preserving endpoints."""
+    # keep curve files small by sampling at most max_points evenly spaced values
     if len(x) <= max_points:
         return [round(float(v), 5) for v in x], [round(float(v), 5) for v in y]
     idx = np.linspace(0, len(x) - 1, max_points, dtype=int)
@@ -133,7 +128,7 @@ def train_rf_only(
     train_path: Path = DATA_DIR / "train.csv",
     save_path: Path | None = MODEL_PATH,
 ) -> Pipeline:
-    """Train only the winning Random Forest pipeline (used as a fast fallback)."""
+    # quick fallback used by the Streamlit app if the saved model file is missing
     train_df = pd.read_csv(train_path)
     X_train, y_train = split_features_target(train_df)
     pipe = build_rf_tuned_pipeline()
@@ -150,7 +145,7 @@ def train_and_export(
     artifacts_dir: Path = ARTIFACTS_DIR,
     skip_cv: bool = False,
 ) -> dict:
-    """Train all 5 models, evaluate on 5-fold CV and test set, and export artifacts."""
+    # train all 5 pipelines, evaluate, and save the tuned RF + metrics JSON
     artifacts_dir.mkdir(parents=True, exist_ok=True)
 
     train_df = pd.read_csv(train_path)

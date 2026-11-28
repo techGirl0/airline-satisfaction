@@ -7,7 +7,7 @@ This project investigates the factors influencing airline passenger satisfaction
 
 The project focuses on a binary classification task to predict whether a passenger is satisfied or neutral/dissatisfied. In addition, K-Means clustering is used to explore passenger segments based on selected travel characteristics and service ratings.
 
-The project is developed as part of the Machine Learning course at DHBW Mosbach.
+The project is developed as part of the Data Science course at DHBW Mosbach.
 
 ## Dataset
 
@@ -47,11 +47,5 @@ The Streamlit application provides an interactive interface for presenting the p
 
 The best classifier is **Random Forest (Tuned)**: 96.4% accuracy, F1 = 0.959, ROC-AUC = 0.9947 on the test set. The strongest predictors are Online boarding, Inflight wifi service, Type of Travel, and Travel Class. K-Means clustering confirms these same features define natural passenger segments.
 
-## Team Contributions
-
-| Team Member | Work |
-|---|---|
-| techGirl0 | EDA, data cleaning and feature engineering, all classification models (LR, DT, RF), hyperparameter tuning, final evaluation section, K-Means clustering, notebook |
-| Teammate | Streamlit app, model training script, preprocessing module, model export and deployment |
 
 

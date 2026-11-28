@@ -1,7 +1,7 @@
 """Script to train all models, compute evaluation metrics, and save the final pipeline.
 
 Run:  python train_model.py
-Outputs: artifacts/rf_tuned_pipeline.joblib and artifacts/model_metrics.json
+Outputs: models/rf_tuned_pipeline.joblib and models/model_metrics.json
 """
 
 from __future__ import annotations
@@ -43,8 +43,8 @@ from src.preprocessing import (
     split_features_target,
 )
 
-DATA_DIR = REPO_ROOT / "datasets"
-ARTIFACTS_DIR = REPO_ROOT / "artifacts"
+DATA_DIR = REPO_ROOT / "data"
+ARTIFACTS_DIR = REPO_ROOT / "models"
 MODEL_PATH = ARTIFACTS_DIR / "rf_tuned_pipeline.joblib"
 METRICS_PATH = ARTIFACTS_DIR / "model_metrics.json"
 

@@ -43,10 +43,17 @@ The notebooks document the exploratory data analysis, preprocessing, feature eng
 
 The Streamlit application provides an interactive interface for presenting the project results and exploring the implemented machine learning functionality.
 
-## Expected Results
+## Results
 
-The project aims to identify patterns in passenger satisfaction, compare the performance of classification models, and analyse passenger segments using clustering.
+The best classification model is **Random Forest (Tuned)**, achieving 96.4% accuracy, F1-score of 0.959, and ROC-AUC of 0.9947 on the held-out test set. Key predictors are Online boarding, Inflight wifi service, Type of Travel, and Travel Class. K-Means clustering identifies distinct passenger segments that align with these drivers.
 
-The final results will be based on the completed data analysis and model evaluation. The findings, performance metrics, and conclusions will be documented after the corresponding project stages have been completed.
+## Team Contributions
+
+| Team Member | Responsibilities |
+|---|---|
+| techGirl0 | Problem formulation, EDA, data preprocessing & feature engineering, baseline Logistic Regression model, Decision Tree and Random Forest models, hyperparameter tuning (GridSearchCV / RandomizedSearchCV), final model evaluation, K-Means clustering, notebook write-up |
+| Teammate | Streamlit application (`app.py`), model training pipeline (`train_model.py`), preprocessing module (`src/preprocessing.py`), model serialisation and artifact export, Streamlit deployment |
+
+Task ownership is also visible in the GitHub commit history and branch structure of this repository.
 
 

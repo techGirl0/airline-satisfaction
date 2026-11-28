@@ -1,10 +1,4 @@
-"""Airline Passenger Satisfaction — Interactive Streamlit Application.
-
-Provides three views:
-  1. Interactive Prediction Form (live satisfaction probability + local key drivers)
-  2. Model Performance & Comparison Dashboard (LR, DT, RF default & tuned)
-  3. EDA / Dataset Explorer (interactive filtering across segments & service ratings)
-"""
+# Streamlit app for the Airline Passenger Satisfaction project
 
 from __future__ import annotations
 
@@ -36,7 +30,7 @@ ARTIFACTS_DIR = REPO_ROOT / "artifacts"
 MODEL_PATH = ARTIFACTS_DIR / "rf_tuned_pipeline.joblib"
 METRICS_PATH = ARTIFACTS_DIR / "model_metrics.json"
 
-# Color palette (aviation navy, teal, coral)
+# color palette
 NAVY = "#0F4C81"
 TEAL = "#0D9488"
 CORAL = "#DC2626"
@@ -171,16 +165,14 @@ st.markdown(
 )
 
 
-# ---------------------------------------------------------------------------
-# Cached Data & Artifact Loaders
-# ---------------------------------------------------------------------------
+# --- data / model loaders ---
 @st.cache_resource(show_spinner="Loading prediction model...")
 def load_model():
-    """Load exported tuned Random Forest pipeline, retraining gracefully if needed."""
+    # load saved model, retrain on the fly if the file is missing or incompatible
     if MODEL_PATH.exists():
         try:
             return joblib.load(MODEL_PATH), "artifact"
-        except Exception as exc:  # pragma: no cover - cross-version fallback
+        except Exception as exc:
             st.warning(
                 f"Saved model could not be loaded ({exc.__class__.__name__}); "
                 "retraining tuned Random Forest in-session..."
@@ -209,7 +201,7 @@ def load_train_data() -> pd.DataFrame:
 
 @st.cache_data(show_spinner=False)
 def compute_baseline_passenger() -> dict:
-    """Dataset median/mode passenger profile used as reference for local explanations."""
+    # median/mode passenger used as reference when computing local feature impact
     df = load_train_data()
     baseline = {}
     for col in CAT_COLS:
@@ -222,11 +214,7 @@ def compute_baseline_passenger() -> dict:
 def compute_local_drivers(
     pipeline, passenger: dict, baseline: dict
 ) -> tuple[float, pd.DataFrame]:
-    """Measure each feature's local impact on predicted satisfaction probability.
-
-    Computes p(current) - p(feature replaced with dataset median/mode) in a single
-    batched predict_proba call (~20 rows), giving an exact, fast per-passenger driver view.
-    """
+    # for each feature, replace it with the dataset median/mode and see how much the prediction changes
     features = list(passenger.keys())
     rows = [passenger]
     for feat in features:
@@ -261,7 +249,7 @@ def compute_local_drivers(
 def compute_improvement_suggestions(
     pipeline, passenger: dict, current_prob: float
 ) -> pd.DataFrame:
-    """Identify which low service ratings (<=3) would most boost satisfaction if raised to 5."""
+    # check which low ratings (<=3) would increase the probability most if raised to 5
     candidates = [
         col for col in RATING_COLS if 1 <= int(passenger[col]) <= 3
     ]
@@ -308,9 +296,7 @@ def style_axes(ax):
     ax.set_axisbelow(True)
 
 
-# ---------------------------------------------------------------------------
-# View 1: Interactive Prediction Form
-# ---------------------------------------------------------------------------
+# --- prediction page ---
 def _apply_preset(preset_name: str) -> None:
     preset = PRESET_PROFILES[preset_name]
     for key, val in preset.items():
@@ -521,9 +507,7 @@ def render_predictor_page() -> None:
             st.caption("Model trained live in-session as a version-compatibility fallback.")
 
 
-# ---------------------------------------------------------------------------
-# View 2: Model Performance & Comparison Dashboard
-# ---------------------------------------------------------------------------
+# --- model performance page ---
 def render_performance_page() -> None:
     st.title("📊 Model Performance & Comparison Dashboard")
     st.caption(
@@ -803,9 +787,7 @@ def render_performance_page() -> None:
         plt.close(fig)
 
 
-# ---------------------------------------------------------------------------
-# View 3: EDA / Dataset Explorer
-# ---------------------------------------------------------------------------
+# --- EDA explorer page ---
 def render_eda_page() -> None:
     st.title("🧭 EDA & Dataset Explorer")
     st.caption(
@@ -1085,9 +1067,7 @@ def render_eda_page() -> None:
         st.dataframe(filtered[display_cols].head(200), width="stretch")
 
 
-# ---------------------------------------------------------------------------
-# Sidebar & Router
-# ---------------------------------------------------------------------------
+# --- sidebar navigation ---
 def main() -> None:
     with st.sidebar:
         st.markdown("## ✈️ Airline Satisfaction")

@@ -1,8 +1,4 @@
-"""Reusable data preparation and scikit-learn preprocessing builders.
-
-Matches the feature engineering and preprocessing logic established in
-notebook/Airline_Passenger_Satisfaction_Prediction_and_Analysis.ipynb.
-"""
+# shared preprocessing logic used by both train_model.py and app.py
 
 from __future__ import annotations
 
@@ -65,10 +61,7 @@ FEATURE_COLS = [*RAW_FEATURE_COLS, *FLAG_COLS]
 
 
 def prepare(df: pd.DataFrame) -> pd.DataFrame:
-    """Apply deterministic cleaning and feature engineering to raw passenger data.
-
-    Works on both full train/test datasets and single-row inference inputs.
-    """
+    # clean raw dataset: drop id columns, impute arrival delay, add NA flags
     out = df.copy()
     # 1. Remove row-number / identifier columns if present
     out = out.drop(columns=["Unnamed: 0", "id"], errors="ignore")
@@ -94,7 +87,7 @@ def prepare(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def split_features_target(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
-    """Prepare dataframe and split into (X, y) with consistent column order."""
+    # prepare df and return (X, y)
     prepared = prepare(df)
     y = (prepared[TARGET_COL] == POSITIVE_LABEL).astype(int)
     X = prepared[FEATURE_COLS]
@@ -102,13 +95,13 @@ def split_features_target(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
 
 
 def prepare_inference_frame(df: pd.DataFrame) -> pd.DataFrame:
-    """Prepare raw feature dataframe for model inference."""
+    # prepare a single-row input for model.predict_proba
     prepared = prepare(df)
     return prepared[FEATURE_COLS]
 
 
 def build_linear_preprocessor() -> ColumnTransformer:
-    """Preprocessor for linear models (one-hot categoricals + scaled numerics)."""
+    # one-hot for categoricals + StandardScaler for numerics (used for LR)
     return ColumnTransformer(
         [
             ("cat", OneHotEncoder(drop="if_binary", handle_unknown="ignore"), CAT_COLS),
@@ -120,7 +113,7 @@ def build_linear_preprocessor() -> ColumnTransformer:
 
 
 def build_tree_preprocessor() -> ColumnTransformer:
-    """Preprocessor for tree-based models (one-hot categoricals, raw numerics)."""
+    # only one-hot for categoricals; numerics stay as-is for tree splits
     return ColumnTransformer(
         [
             ("cat", OneHotEncoder(drop="if_binary", handle_unknown="ignore"), CAT_COLS),

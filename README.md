@@ -45,15 +45,13 @@ The Streamlit application provides an interactive interface for presenting the p
 
 ## Results
 
-The best classification model is **Random Forest (Tuned)**, achieving 96.4% accuracy, F1-score of 0.959, and ROC-AUC of 0.9947 on the held-out test set. Key predictors are Online boarding, Inflight wifi service, Type of Travel, and Travel Class. K-Means clustering identifies distinct passenger segments that align with these drivers.
+The best classifier is **Random Forest (Tuned)**: 96.4% accuracy, F1 = 0.959, ROC-AUC = 0.9947 on the test set. The strongest predictors are Online boarding, Inflight wifi service, Type of Travel, and Travel Class. K-Means clustering confirms these same features define natural passenger segments.
 
 ## Team Contributions
 
-| Team Member | Responsibilities |
+| Team Member | Work |
 |---|---|
-| techGirl0 | Problem formulation, EDA, data preprocessing & feature engineering, baseline Logistic Regression model, Decision Tree and Random Forest models, hyperparameter tuning (GridSearchCV / RandomizedSearchCV), final model evaluation, K-Means clustering, notebook write-up |
-| Teammate | Streamlit application (`app.py`), model training pipeline (`train_model.py`), preprocessing module (`src/preprocessing.py`), model serialisation and artifact export, Streamlit deployment |
-
-Task ownership is also visible in the GitHub commit history and branch structure of this repository.
+| techGirl0 | EDA, data cleaning and feature engineering, all classification models (LR, DT, RF), hyperparameter tuning, final evaluation section, K-Means clustering, notebook |
+| Teammate | Streamlit app, model training script, preprocessing module, model export and deployment |
 
 

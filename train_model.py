@@ -127,11 +127,14 @@ def _downsample_curve(x: np.ndarray, y: np.ndarray, max_points: int = 200) -> tu
 def train_rf_only(
     train_path: Path = DATA_DIR / "train.csv",
     save_path: Path | None = MODEL_PATH,
+    n_jobs: int | None = None,
 ) -> Pipeline:
-    # quick fallback used by the Streamlit app if the saved model file is missing
+    # quick fallback used by the Streamlit app if the saved model file is missing or incompatible
     train_df = pd.read_csv(train_path)
     X_train, y_train = split_features_target(train_df)
     pipe = build_rf_tuned_pipeline()
+    if n_jobs is not None:
+        pipe.named_steps["model"].set_params(n_jobs=n_jobs)
     pipe.fit(X_train, y_train)
     if save_path is not None:
         save_path.parent.mkdir(parents=True, exist_ok=True)

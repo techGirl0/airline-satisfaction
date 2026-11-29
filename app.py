@@ -108,6 +108,12 @@ st.markdown(
     .block-container { padding-top: 1.4rem; padding-bottom: 2rem; }
     [data-testid="stSidebar"] { background-color: #0F4C81; }
     [data-testid="stSidebar"] * { color: #F1F5F9 !important; }
+    [data-testid="stSidebar"] code {
+        background-color: rgba(255, 255, 255, 0.16) !important;
+        color: #FFFFFF !important;
+        border-radius: 5px;
+        padding: 0.12rem 0.4rem;
+    }
     [data-testid="stSidebar"] hr { border-color: rgba(255,255,255,0.2); }
 
     /* home info cards */
@@ -170,11 +176,17 @@ st.markdown(
 def load_model():
     if MODEL_PATH.exists():
         try:
-            return joblib.load(MODEL_PATH), "artifact"
+            pipe = joblib.load(MODEL_PATH)
+            # Sanity-check inference in case of cross-version scikit-learn mismatch
+            sample = prepare_inference_frame(
+                pd.DataFrame([PRESET_PROFILES["Business Frequent Flyer"]])
+            )
+            pipe.predict_proba(sample)
+            return pipe, "artifact"
         except Exception:
             pass
     from train_model import train_rf_only
-    return train_rf_only(save_path=None), "trained_live"
+    return train_rf_only(save_path=None, n_jobs=1), "trained_live"
 
 
 @st.cache_data(show_spinner=False)
@@ -457,7 +469,7 @@ def render_predictor_page() -> None:
     p_cols = st.columns(len(PRESET_PROFILES))
     for col_ui, name in zip(p_cols, PRESET_PROFILES):
         with col_ui:
-            st.button(name, key=f"btn_{name}", on_click=_apply_preset, args=(name,))
+            st.button(name, key=f"btn_{name}", width="stretch", on_click=_apply_preset, args=(name,))
 
     st.divider()
 
@@ -513,7 +525,7 @@ def render_predictor_page() -> None:
         "Type of Travel": st.session_state["pred_Type of Travel"],
         "Class": st.session_state["pred_Class"],
         "Flight Distance": int(st.session_state["pred_Flight Distance"]),
-        "Arrival Delay in Minutes": float(st.session_state["pred_Arrival Delay in Minutes"]),
+        "Arrival Delay in Minutes": float(st.session_state.get("pred_Arrival Delay in Minutes") or 0),
         **{col: int(st.session_state[f"pred_{col}"]) for col in RATING_COLS},
     }
 
@@ -572,17 +584,17 @@ def render_predictor_page() -> None:
         max_abs = max(float(top["Impact (pp)"].abs().max()), 5.0)
         ax.set_xlim(-max_abs * 1.3, max_abs * 1.3)
         fig.tight_layout()
-        st.pyplot(fig, use_container_width=True)
+        st.pyplot(fig, width="stretch")
         plt.close(fig)
 
         if prob_satisfied < 0.90:
             suggestions = compute_improvement_suggestions(pipeline, passenger, prob_satisfied)
             if not suggestions.empty:
                 st.markdown("#### Highest-Leverage Service Improvements")
-                st.dataframe(suggestions, use_container_width=True, hide_index=True)
+                st.dataframe(suggestions, width="stretch", hide_index=True)
 
         if load_mode == "trained_live":
-            st.caption("⚠️ Model trained live — saved model file was not found.")
+            st.caption("ℹ️ Model trained live in-session for environment compatibility.")
 
 
 # ─────────────────────────── page: Model Comparison ───────────────────────────
@@ -644,7 +656,7 @@ def render_performance_page() -> None:
             color="#DCFCE7",
         )
         .highlight_min(subset=["Train–CV Gap"], color="#DCFCE7"),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 
@@ -673,7 +685,7 @@ def render_performance_page() -> None:
             ax.text(val + 0.001, bar.get_y() + bar.get_height() / 2,
                     f"{val:.4f}", va="center", fontsize=9, fontweight="bold", color="#0F172A")
         fig.tight_layout()
-        st.pyplot(fig, use_container_width=True)
+        st.pyplot(fig, width="stretch")
         plt.close(fig)
 
     with col_notes:
@@ -750,7 +762,7 @@ def render_performance_page() -> None:
                 ax.spines["top"].set_visible(False)
                 ax.spines["right"].set_visible(False)
                 fig.tight_layout()
-                st.pyplot(fig, use_container_width=True)
+                st.pyplot(fig, width="stretch")
                 plt.close(fig)
 
     st.divider()
@@ -782,7 +794,7 @@ def render_performance_page() -> None:
         ax.set_ylabel("Actual",    fontweight="bold")
         ax.set_title(cm_model, fontweight="bold")
         fig.tight_layout()
-        st.pyplot(fig, use_container_width=True)
+        st.pyplot(fig, width="stretch")
         plt.close(fig)
 
         tn, fp, fn, tp = cm.ravel()
@@ -818,7 +830,7 @@ def render_performance_page() -> None:
 
         style_axes(ax)
         fig.tight_layout()
-        st.pyplot(fig, use_container_width=True)
+        st.pyplot(fig, width="stretch")
         plt.close(fig)
 
 
@@ -897,7 +909,7 @@ def render_eda_page() -> None:
                     ax.text(r["pct"] + 1.2, bar.get_y() + bar.get_height() / 2,
                             f"{r['pct']:.1f}%  (n={int(r['count']):,})", va="center", fontsize=8.5)
                 fig.tight_layout()
-                st.pyplot(fig, use_container_width=True)
+                st.pyplot(fig, width="stretch")
                 plt.close(fig)
 
     with tab_rate:
@@ -919,7 +931,7 @@ def render_eda_page() -> None:
                 ax.legend(loc="lower right")
                 style_axes(ax)
                 fig.tight_layout()
-                st.pyplot(fig, use_container_width=True)
+                st.pyplot(fig, width="stretch")
                 plt.close(fig)
             else:
                 st.info("Current filter contains only one satisfaction group.")
@@ -945,7 +957,7 @@ def render_eda_page() -> None:
                         f"{r['pct']:.1f}%\n(n={int(r['count']):,})",
                         ha="center", va="bottom", fontsize=8)
             fig.tight_layout()
-            st.pyplot(fig, use_container_width=True)
+            st.pyplot(fig, width="stretch")
             plt.close(fig)
             if chosen in FLAG_MAP:
                 st.caption(f"Amber bar = N/A responses, captured by the `{FLAG_MAP[chosen]}` flag.")
@@ -967,7 +979,7 @@ def render_eda_page() -> None:
             ax.spines["top"].set_visible(False)
             ax.spines["right"].set_visible(False)
             fig.tight_layout()
-            st.pyplot(fig, use_container_width=True)
+            st.pyplot(fig, width="stretch")
             plt.close(fig)
 
         with d2:
@@ -984,7 +996,7 @@ def render_eda_page() -> None:
                         annot_kws={"size": 7.5}, linewidths=0.4, ax=ax)
             ax.set_title("Correlation Matrix", fontweight="bold")
             fig.tight_layout()
-            st.pyplot(fig, use_container_width=True)
+            st.pyplot(fig, width="stretch")
             plt.close(fig)
 
     with tab_raw:
@@ -992,7 +1004,7 @@ def render_eda_page() -> None:
                         "Flight Distance", "Online boarding", "Inflight wifi service",
                         "Seat comfort", "Inflight entertainment", "Arrival Delay in Minutes", "satisfaction"]
         st.markdown(f"Showing first 200 of **{len(filtered):,}** filtered rows:")
-        st.dataframe(filtered[display_cols].head(200), use_container_width=True)
+        st.dataframe(filtered[display_cols].head(200), width="stretch")
 
 
 # ─────────────────────────── page: Clustering ─────────────────────────────────
@@ -1053,7 +1065,7 @@ def render_clustering_page() -> None:
             ax.spines["right"].set_visible(False)
             ax.grid(linestyle="--", alpha=0.3)
             fig.tight_layout()
-            st.pyplot(fig, use_container_width=True)
+            st.pyplot(fig, width="stretch")
             plt.close(fig)
 
         with sil_col:
@@ -1070,7 +1082,7 @@ def render_clustering_page() -> None:
             for x, y in zip(ks, sil_scores):
                 ax.text(x, y + 0.002, f"{y:.3f}", ha="center", va="bottom", fontsize=8.5)
             fig.tight_layout()
-            st.pyplot(fig, use_container_width=True)
+            st.pyplot(fig, width="stretch")
             plt.close(fig)
 
         st.info(
@@ -1102,7 +1114,7 @@ def render_clustering_page() -> None:
         st.markdown("#### Cluster Summary")
         st.dataframe(
             profile.style.background_gradient(subset=["% Satisfied"], cmap="RdYlGn", vmin=0, vmax=100),
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
 
@@ -1124,7 +1136,7 @@ def render_clustering_page() -> None:
                 ax.text(val + 1, bar.get_y() + bar.get_height()/2,
                         f"{val:.1f}%", va="center", fontsize=9)
             fig.tight_layout()
-            st.pyplot(fig, use_container_width=True)
+            st.pyplot(fig, width="stretch")
             plt.close(fig)
 
         with p2:
@@ -1143,7 +1155,7 @@ def render_clustering_page() -> None:
             ax.spines["right"].set_visible(False)
             ax.legend(title="Class", loc="upper right", fontsize=8)
             fig.tight_layout()
-            st.pyplot(fig, use_container_width=True)
+            st.pyplot(fig, width="stretch")
             plt.close(fig)
 
     # ── tab 3: service ratings ──
@@ -1178,13 +1190,13 @@ def render_clustering_page() -> None:
         ax.grid(axis="y", linestyle="--", alpha=0.3)
         ax.set_axisbelow(True)
         fig.tight_layout()
-        st.pyplot(fig, use_container_width=True)
+        st.pyplot(fig, width="stretch")
         plt.close(fig)
 
         st.markdown("#### Cluster Averages Table")
         st.dataframe(
             avg_svc.T.style.background_gradient(cmap="Blues", axis=1),
-            use_container_width=True,
+            width="stretch",
         )
 
     # ── tab 4: PCA scatter ──
@@ -1211,7 +1223,7 @@ def render_clustering_page() -> None:
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
         fig.tight_layout()
-        st.pyplot(fig, use_container_width=True)
+        st.pyplot(fig, width="stretch")
         plt.close(fig)
 
         st.caption(

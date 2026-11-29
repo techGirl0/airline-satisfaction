@@ -7,6 +7,8 @@ This project investigates the factors influencing airline passenger satisfaction
 
 The project focuses on a binary classification task to predict whether a passenger is satisfied or neutral/dissatisfied. In addition, K-Means clustering is used to explore passenger segments based on selected travel characteristics and service ratings.
 
+🔗 **Access the Application:** [![Open App](https://img.shields.io/badge/Streamlit-Live%20Demo-red?logo=streamlit)](https://airline-satisfaction01.streamlit.app/)
+
 The project is developed as part of the Data Science course at DHBW Mosbach.
 
 ## Dataset
@@ -16,6 +18,7 @@ The project uses the Airline Passenger Satisfaction dataset, which contains info
 The dataset includes separate training and testing files. The training dataset contains the target variable `satisfaction`, while the testing dataset is reserved for model evaluation.
 
 Before model development, the dataset is examined to understand its structure, data types, missing values, duplicate records, feature distributions, and target distribution.
+he
 
 ## Methodology
 

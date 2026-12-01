@@ -1,107 +1,185 @@
-# Airline Passenger Satisfaction — Prediction and Analysis
 
-Machine learning project developed as part of the Data Science course at DHBW Mosbach.
+# Airline Passenger Satisfaction Prediction and Analysis
 
-Live application: [https://airline-satisfaction01.streamlit.app/](https://airline-satisfaction01.streamlit.app/)
+A machine learning project developed as part of the Data Science course at DHBW Mosbach.
 
-## 1. Project Overview
+## Project Overview
 
-This project analyses the Airline Passenger Satisfaction dataset to understand what drives passenger satisfaction and to build a classifier that predicts it. Five classification models are compared, from a Logistic Regression baseline to a tuned Random Forest. K-Means clustering is used separately to identify natural passenger segments without relying on the satisfaction label.
+This project investigates the factors associated with airline passenger satisfaction and predicts whether a passenger is satisfied or neutral/dissatisfied based on passenger characteristics, travel information, service ratings, and flight delays.
 
-## 2. Dataset
+The project includes exploratory data analysis, data preprocessing, feature engineering, classification, hyperparameter tuning, model evaluation, and passenger segmentation using K-Means clustering.
 
-The dataset contains survey responses from 129,880 airline passengers split into training and test files.
+Logistic Regression serves as the baseline model, while Decision Tree and Random Forest are evaluated and optimized for improved predictive performance. The tuned Random Forest achieves the highest test accuracy of 96.40%.
 
-| File | Rows |
+The complete analysis, methodology, visualizations, and evaluation results are documented in the Jupyter Notebook and presented through an interactive Streamlit application.
+
+## Live Application
+
+The application is deployed on Streamlit Community Cloud and can be accessed without local installation.
+
+[Open Airline Passenger Satisfaction App](https://airline-satisfaction01.streamlit.app/)
+
+The application allows users to:
+
+- Predict passenger satisfaction using individual passenger inputs.
+- Explore passenger characteristics and service ratings.
+- Compare classification models and evaluation metrics.
+- Explore passenger segments identified through K-Means clustering.
+
+## Dataset
+
+The Airline Passenger Satisfaction dataset contains 129,880 passenger records.
+
+| Dataset | File | Records |
+|---|---|---:|
+| Training set | `data/train.csv` | 103,904 |
+| Test set | `data/test.csv` | 25,976 |
+
+The dataset includes passenger demographics, travel characteristics, service ratings, flight delays, and a binary satisfaction label.
+
+## Technology Stack
+
+| Technology | Purpose |
 |---|---|
-| `data/train.csv` | 103,904 |
-| `data/test.csv` | 25,976 |
+| Python | Programming language |
+| Pandas, NumPy | Data processing and analysis |
+| Matplotlib, Seaborn | Data visualization |
+| Scikit-learn | Machine learning and model evaluation |
+| Joblib | Model serialization |
+| Streamlit | Interactive web application |
+| Git, GitHub | Version control |
+| Streamlit Community Cloud | Deployment |
 
-Each row contains passenger demographics, travel details, 14 service ratings (1–5), flight delay information, and a binary satisfaction label (`"satisfied"` / `"neutral or dissatisfied"`). The training set has 43.3% satisfied and 56.7% neutral or dissatisfied passengers.
+## Repository Structure
 
-## 3. Methodology
-
-**EDA** covers target distribution, satisfaction rates by travel class, travel type, customer type, and gender, service rating comparisons, numerical distributions, and a correlation matrix.
-
-**Preprocessing** drops identifier columns, imputes 310 missing arrival delay values from departure delay (correlation 0.96), drops departure delay to avoid multicollinearity, and adds binary N/A flag columns for the six service ratings that use 0 to mean "not applicable".
-
-**Feature engineering** one-hot encodes categorical features. `Class` is encoded as three binary columns rather than ordinal because the satisfaction gap between categories is unequal. Logistic Regression uses `StandardScaler` on numerical features; tree-based models do not.
-
-**Classification** trains five scikit-learn pipelines: Logistic Regression, Decision Tree (default and GridSearchCV-tuned), and Random Forest (default and RandomizedSearchCV-tuned). All models are evaluated with 5-fold Stratified Cross-Validation on the training set; the test set is held out for final evaluation.
-
-**Clustering** applies K-Means to 17 standardised features (14 service ratings, age, flight distance, arrival delay). The optimal k is selected using the elbow method and silhouette scores over k = 2–7. PCA is used for 2D visualisation only.
-
-## 4. Technology Stack
-
-- Python 3.9+
-- pandas, NumPy — data processing
-- scikit-learn — machine learning pipelines, cross-validation, clustering
-- joblib — model serialisation
-- matplotlib, seaborn — visualisation
-- Streamlit — interactive web application
-- Streamlit Community Cloud — deployment
-
-## 5. Repository Structure
-
-```
+```text
 airline-satisfaction/
-├── app.py                  # Streamlit application (five pages)
-├── train_model.py          # Trains all five models and exports artifacts
-├── requirements.txt
-├── .streamlit/
-│   └── config.toml
 ├── data/
 │   ├── train.csv
 │   └── test.csv
+├── notebooks/
+│   └── Airline_Passenger_Satisfaction_Prediction_and_Analysis.ipynb
 ├── models/
 │   ├── rf_tuned_pipeline.joblib
 │   └── model_metrics.json
-├── notebooks/
-│   └── Airline_Passenger_Satisfaction_Prediction_and_Analysis.ipynb
-└── src/
-    ├── __init__.py
-    └── preprocessing.py    # Shared preprocessing used by the notebook, training script and app
+├── src/
+│   ├── __init__.py
+│   └── preprocessing.py
+├── .streamlit/
+│   └── config.toml
+├── app.py
+├── train_model.py
+├── requirements.txt
+└── README.md
 ```
 
-## 6. Installation and Setup
+| File or Directory | Description |
+|---|---|
+| `data/` | Original training and test datasets |
+| `notebooks/` | Complete data analysis, model development, and evaluation |
+| `models/` | Trained model and evaluation results |
+| `src/preprocessing.py` | Shared preprocessing and feature engineering functions |
+| `train_model.py` | Model training and artifact generation |
+| `app.py` | Interactive Streamlit application |
+| `.streamlit/` | Application configuration |
+| `requirements.txt` | Required Python dependencies |
+
+## Installation and Setup
+
+### Prerequisites
+
+- Python 3.9 or later
+- Git
+- Jupyter Notebook or VS Code for executing the notebook
+
+### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/techGirl0/airline-satisfaction
+git clone https://github.com/techGirl0/airline-satisfaction.git
 cd airline-satisfaction
+```
 
+### 2. Create a Virtual Environment
+
+```bash
 python3 -m venv .venv
-source .venv/bin/activate      # Windows: .venv\Scripts\activate
+```
 
+Activate the environment on macOS or Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+On Windows:
+
+```bash
+.venv\Scripts\activate
+```
+
+### 3. Install Dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
-## 7. Execution Order and Usage
+## Execution Order
 
-**1. Notebook** — open `notebooks/Airline_Passenger_Satisfaction_Prediction_and_Analysis.ipynb` in Jupyter and run cells in order. The notebook reads data from `../data/` using relative paths and imports `src/preprocessing.py`.
+The project can be executed in the following order to reproduce the complete workflow.
 
-**2. Training script** (optional) — pre-built artifacts are already in the repository. Run this only to retrain from scratch.
+### Step 1: Run the Jupyter Notebook
 
-```bash
-python train_model.py          # full run with 5-fold cross-validation (~15–25 min)
-python train_model.py --skip-cv  # faster run without CV
+Open:
+
+```text
+notebooks/Airline_Passenger_Satisfaction_Prediction_and_Analysis.ipynb
 ```
 
-**3. Streamlit application**
+Execute the notebook cells sequentially to reproduce the data exploration, preprocessing, feature engineering, model training, evaluation, and clustering analysis.
+
+### Step 2: Train the Models (Optional)
+
+From the project root directory, execute:
+
+```bash
+python train_model.py
+```
+
+This script trains the classification models and exports the trained model and evaluation artifacts to the `models/` directory.
+
+For a faster execution without cross-validation:
+
+```bash
+python train_model.py --skip-cv
+```
+
+The repository already includes trained model artifacts. This step is therefore only necessary when retraining the models or reproducing the training process.
+
+### Step 3: Run the Streamlit Application
+
+From the project root directory, execute:
 
 ```bash
 streamlit run app.py
 ```
 
-The app opens at `http://localhost:8501` with five pages: Home, Predict Satisfaction, Model Comparison, Data Explorer, and Passenger Clusters.
+Once the application is running, open:
 
-## 8. Results
+[http://localhost:8501](http://localhost:8501)
 
-| Model | Test Accuracy | F1 | ROC-AUC | PR-AUC |
-|---|---|---|---|---|
-| Logistic Regression | 90.19% | 0.8883 | 0.9651 | 0.9583 |
-| Decision Tree | 94.57% | 0.9383 | 0.9451 | 0.9065 |
-| Decision Tree (Tuned) | 94.90% | 0.9409 | 0.9906 | 0.9887 |
-| Random Forest | 96.25% | 0.9567 | 0.9939 | 0.9929 |
-| **Random Forest (Tuned)** | **96.40%** | **0.9584** | **0.9948** | **0.9940** |
+The application uses the existing trained model and shared preprocessing functions. Running the notebook or retraining the models is not required if the saved artifacts are available.
 
-Logistic Regression plateaus at 90% regardless of regularisation strength, confirming non-linear interactions in the data. Pruning the Decision Tree reduced it from 3,982 to 417 leaves and raised ROC-AUC from 0.9451 to 0.9906. Random Forest (Tuned) is the best model overall (OOB accuracy 96.44%). Permutation importance identifies `Inflight wifi service` and `Type of Travel` as the two strongest predictors. K-Means clustering finds the same structure: Business Class and business travel segments have consistently higher satisfaction and service ratings than Economy and personal travel segments.
+## Usage Example
+
+To generate a passenger satisfaction prediction:
+
+1. Open the Streamlit application.
+2. Navigate to the Predict Satisfaction page.
+3. Enter passenger characteristics, travel details, service ratings, and flight delays.
+4. Submit the input to generate a prediction.
+5. View the predicted satisfaction class and its associated probability.
+
+The remaining application pages provide access to data exploration, model comparisons, evaluation visualizations, and passenger segmentation results.
+
+
+Data Science — DHBW Mosbach, 2026.

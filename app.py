@@ -39,7 +39,6 @@ TEAL  = "#0D9488"
 CORAL = "#DC2626"
 AMBER = "#D97706"
 SLATE = "#475569"
-LGRAY = "#F1F5F9"
 
 MODEL_COLORS = {
     "Logistic Regression":   "#64748B",
@@ -91,6 +90,20 @@ PRESET_PROFILES = {
     },
 }
 
+# ─────────────────────────── global chart theme ───────────────────────────────
+
+plt.rcParams.update({
+    "font.family":        "DejaVu Sans",
+    "axes.facecolor":     "#FAFBFC",
+    "figure.facecolor":   "#FAFBFC",
+    "grid.color":         "#E2E8F0",
+    "grid.linewidth":     0.7,
+    "text.color":         "#0F172A",
+    "axes.labelcolor":    "#334155",
+    "xtick.color":        "#475569",
+    "ytick.color":        "#475569",
+})
+
 # ─────────────────────────── page config & CSS ────────────────────────────────
 
 st.set_page_config(
@@ -103,48 +116,208 @@ st.set_page_config(
 st.markdown(
     """
     <style>
+    /* ── layout ── */
     .block-container { padding-top: 1.4rem; padding-bottom: 2rem; }
-    [data-testid="stSidebar"] { background-color: #0F4C81; }
+    .stApp { background: #F7F9FC; }
+
+    /* ── sidebar ── */
+    [data-testid="stSidebar"] {
+        background: linear-gradient(175deg, #0F4C81 0%, #083460 100%);
+    }
     [data-testid="stSidebar"] * { color: #F1F5F9 !important; }
     [data-testid="stSidebar"] code {
-        background-color: rgba(255,255,255,0.16) !important;
-        color: #FFFFFF !important;
-        border-radius: 5px;
-        padding: 0.12rem 0.4rem;
+        background: rgba(255,255,255,0.14) !important;
+        color: #fff !important; border-radius: 5px; padding: 0.1rem 0.4rem;
     }
-    [data-testid="stSidebar"] hr { border-color: rgba(255,255,255,0.2); }
+    [data-testid="stSidebar"] hr { border-color: rgba(255,255,255,0.14); }
+    [data-testid="stSidebar"] [data-testid="stRadio"] label {
+        font-size: 0.95rem !important; font-weight: 500 !important;
+        padding: 0.35rem 0 !important;
+    }
+
+    /* ── page hero banner ── */
+    .page-hero {
+        background: linear-gradient(135deg, #0F4C81 0%, #1565C0 55%, #0D9488 100%);
+        border-radius: 14px;
+        padding: 1.7rem 2rem 1.5rem;
+        margin-bottom: 1.4rem;
+        position: relative; overflow: hidden;
+    }
+    .page-hero::before {
+        content: '';
+        position: absolute; top: -40px; right: -40px;
+        width: 180px; height: 180px;
+        background: rgba(255,255,255,0.06); border-radius: 50%;
+    }
+    .page-hero::after {
+        content: '';
+        position: absolute; bottom: -20px; right: 60px;
+        width: 100px; height: 100px;
+        background: rgba(255,255,255,0.04); border-radius: 50%;
+    }
+    .page-hero h1 {
+        color: #fff !important; margin: 0 0 0.3rem;
+        font-size: 1.75rem; font-weight: 800;
+    }
+    .page-hero p { color: rgba(255,255,255,0.78); margin: 0; font-size: 0.93rem; }
+
+    /* ── KPI metric cards ── */
+    [data-testid="stMetric"] {
+        background: #fff;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 0.9rem 1rem !important;
+        box-shadow: 0 1px 4px rgba(15,76,129,0.06);
+    }
+    [data-testid="stMetricValue"] {
+        font-size: 1.5rem !important;
+        font-weight: 800 !important;
+        color: #0F4C81 !important;
+    }
+    [data-testid="stMetricLabel"] {
+        font-size: 0.72rem !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.07em !important;
+        color: #64748B !important;
+        font-weight: 600 !important;
+    }
+
+    /* ── section heading ── */
+    .sec-head {
+        display: flex; align-items: center; gap: 0.65rem;
+        margin: 1.6rem 0 0.75rem;
+    }
+    .sec-head .bar {
+        width: 4px; height: 1.3rem;
+        background: linear-gradient(180deg, #0D9488, #0F4C81);
+        border-radius: 3px; flex-shrink: 0;
+    }
+    .sec-head h3 { margin: 0; font-size: 1.08rem; font-weight: 700; color: #0F172A; }
+
+    /* ── section badge ── */
+    .section-label {
+        display: inline-block;
+        background: #EFF6FF; color: #1D4ED8;
+        font-size: 0.72rem; font-weight: 600;
+        padding: 0.14rem 0.6rem; border-radius: 20px;
+        margin-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 0.06em;
+    }
+
+    /* ── verdict card ── */
     .verdict-card {
-        padding: 1.2rem 1.5rem;
-        border-radius: 10px;
-        border: 1px solid rgba(15,23,42,0.08);
-        margin-bottom: 0.9rem;
+        padding: 1.4rem 1.6rem;
+        border-radius: 12px;
+        border: 1px solid rgba(15,23,42,0.07);
+        margin-bottom: 1rem;
     }
     .verdict-satisfied {
         background: linear-gradient(135deg, #ECFDF5 0%, #F0FDFA 100%);
-        border-left: 6px solid #0D9488;
+        border-left: 5px solid #0D9488;
     }
     .verdict-dissatisfied {
         background: linear-gradient(135deg, #FEF2F2 0%, #FFF7ED 100%);
-        border-left: 6px solid #DC2626;
+        border-left: 5px solid #DC2626;
     }
-    .verdict-title { font-size: 1.4rem; font-weight: 700; margin: 0 0 0.2rem 0; color: #0F172A; }
-    .verdict-sub   { font-size: 0.93rem; color: #334155; margin: 0; }
-    .section-label {
-        display: inline-block;
-        background: #EFF6FF;
-        color: #1D4ED8;
-        font-size: 0.75rem;
-        font-weight: 600;
-        padding: 0.15rem 0.6rem;
-        border-radius: 20px;
-        margin-bottom: 0.4rem;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
+    .verdict-title { font-size: 1.3rem; font-weight: 700; margin: 0 0 0.25rem; color: #0F172A; }
+    .verdict-sub   { font-size: 0.9rem; color: #334155; margin: 0; }
+
+    /* ── form expanders ── */
+    [data-testid="stExpander"] {
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 10px !important;
+        background: #fff !important;
+        margin-bottom: 0.6rem !important;
+        box-shadow: 0 1px 3px rgba(15,76,129,0.05);
     }
+    [data-testid="stExpander"] summary {
+        background: #F8FAFC !important;
+        font-weight: 600 !important;
+        border-radius: 10px !important;
+    }
+
+    /* ── preset buttons ── */
+    [data-testid="stButton"] > button {
+        background: #fff !important;
+        border: 1.5px solid #CBD5E1 !important;
+        color: #334155 !important;
+        border-radius: 8px !important;
+        font-weight: 500 !important;
+        font-size: 0.84rem !important;
+        transition: all 0.15s !important;
+    }
+    [data-testid="stButton"] > button:hover {
+        border-color: #0F4C81 !important;
+        color: #0F4C81 !important;
+        background: #EFF6FF !important;
+        box-shadow: 0 2px 6px rgba(15,76,129,0.12) !important;
+    }
+
+    /* ── tabs ── */
+    [data-testid="stTabs"] [role="tablist"] {
+        gap: 0.3rem; border-bottom: 2px solid #E2E8F0;
+    }
+    [data-testid="stTabs"] [role="tab"] {
+        border-radius: 8px 8px 0 0 !important;
+        font-weight: 500 !important; font-size: 0.88rem !important;
+    }
+    [data-testid="stTabs"] [role="tab"][aria-selected="true"] {
+        background: #EFF6FF !important; color: #0F4C81 !important;
+        border-bottom: 2px solid #0F4C81 !important;
+    }
+
+    /* ── dataframe ── */
+    [data-testid="stDataFrame"] { border-radius: 10px; overflow: hidden; }
     </style>
     """,
     unsafe_allow_html=True,
 )
+
+# ─────────────────────────── UI helpers ───────────────────────────────────────
+
+def _hero(title: str, caption: str) -> None:
+    st.markdown(
+        f'<div class="page-hero"><h1>{title}</h1><p>{caption}</p></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def _sec_head(text: str) -> None:
+    st.markdown(
+        f'<div class="sec-head"><div class="bar"></div><h3>{text}</h3></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def _prob_gauge(prob: float, is_satisfied: bool) -> None:
+    pct    = int(round(prob * 100))
+    color  = TEAL if is_satisfied else CORAL
+    label  = "Satisfied" if is_satisfied else "Dissatisfied"
+    track  = "#DCF5F2" if is_satisfied else "#FEE2E2"
+    st.markdown(
+        f"""
+        <div style="display:flex;justify-content:center;align-items:center;
+                    padding:0.8rem 0 1.1rem;gap:1.4rem;">
+            <div style="
+                width:148px;height:148px;border-radius:50%;
+                background:conic-gradient({color} {pct}%,{track} 0);
+                display:flex;align-items:center;justify-content:center;
+                box-shadow:0 6px 20px rgba(15,76,129,0.14);">
+                <div style="
+                    width:112px;height:112px;background:#fff;border-radius:50%;
+                    display:flex;flex-direction:column;align-items:center;
+                    justify-content:center;box-shadow:inset 0 2px 6px rgba(0,0,0,0.05);">
+                    <span style="font-size:2.1rem;font-weight:800;
+                                 color:#0F172A;line-height:1;">{pct}%</span>
+                    <span style="font-size:0.65rem;color:#64748B;
+                                 text-transform:uppercase;letter-spacing:0.08em;
+                                 margin-top:3px;">{label}</span>
+                </div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
 
 # ─────────────────────────── cached loaders ───────────────────────────────────
 
@@ -161,7 +334,7 @@ def load_model():
         except Exception:
             pass
     from train_model import train_rf_only
-    return train_rf_only(save_path=None, n_jobs=1), "trained_live"
+    return train_rf_only(save_path=None, n_jobs=-1), "trained_live"
 
 
 @st.cache_data(show_spinner=False)
@@ -210,15 +383,15 @@ def compute_clusters(n_clusters: int):
     best_k = ks[sil_scores.index(max(sil_scores))]
 
     km_final = KMeans(n_clusters=n_clusters, random_state=42, n_init=10, max_iter=300)
-    labels = km_final.fit_predict(X_scaled)
+    labels   = km_final.fit_predict(X_scaled)
 
-    pca = PCA(n_components=2, random_state=42)
-    X_pca = pca.fit_transform(X_scaled)
+    pca    = PCA(n_components=2, random_state=42)
+    X_pca  = pca.fit_transform(X_scaled)
 
-    result_df = df.copy()
+    result_df            = df.copy()
     result_df["Cluster"] = [f"Cluster {i}" for i in labels]
-    result_df["PC1"] = X_pca[:, 0]
-    result_df["PC2"] = X_pca[:, 1]
+    result_df["PC1"]     = X_pca[:, 0]
+    result_df["PC2"]     = X_pca[:, 1]
 
     final_sil = silhouette_score(X_scaled, labels, sample_size=5000, random_state=42)
     return result_df, ks, inertias, sil_scores, best_k, pca, final_sil
@@ -228,16 +401,16 @@ def compute_clusters(n_clusters: int):
 
 def compute_local_drivers(pipeline, passenger: dict, baseline: dict):
     features = list(passenger.keys())
-    rows = [passenger] + [{**passenger, feat: baseline[feat]} for feat in features]
-    X_batch = prepare_inference_frame(pd.DataFrame(rows))
-    probas = pipeline.predict_proba(X_batch)[:, 1]
+    rows     = [passenger] + [{**passenger, feat: baseline[feat]} for feat in features]
+    X_batch  = prepare_inference_frame(pd.DataFrame(rows))
+    probas   = pipeline.predict_proba(X_batch)[:, 1]
     base_prob = float(probas[0])
-    impacts = [
+    impacts   = [
         {
-            "Feature": feat,
+            "Feature":         feat,
             "Passenger Value": passenger[feat],
             "Dataset Typical": baseline[feat],
-            "Impact (pp)": (base_prob - float(probas[i + 1])) * 100.0,
+            "Impact (pp)":     (base_prob - float(probas[i + 1])) * 100.0,
         }
         for i, feat in enumerate(features)
     ]
@@ -250,16 +423,16 @@ def compute_improvement_suggestions(pipeline, passenger: dict, current_prob: flo
     candidates = [c for c in RATING_COLS if 1 <= int(passenger[c]) <= 3]
     if not candidates:
         return pd.DataFrame()
-    rows = [{**passenger, col: 5} for col in candidates]
-    X_batch = prepare_inference_frame(pd.DataFrame(rows))
+    rows       = [{**passenger, col: 5} for col in candidates]
+    X_batch    = prepare_inference_frame(pd.DataFrame(rows))
     new_probas = pipeline.predict_proba(X_batch)[:, 1]
     suggestions = [
         {
-            "Service Factor": col,
-            "Current Rating": int(passenger[col]),
+            "Service Factor":   col,
+            "Current Rating":   int(passenger[col]),
             "If Improved to 5": f"{p * 100:.1f}%",
-            "Estimated Gain": f"+{(float(p) - current_prob) * 100:.1f} pp",
-            "_gain": float(p) - current_prob,
+            "Estimated Gain":   f"+{(float(p) - current_prob) * 100:.1f} pp",
+            "_gain":            float(p) - current_prob,
         }
         for col, p in zip(candidates, new_probas)
         if (float(p) - current_prob) * 100 > 0.5
@@ -275,10 +448,13 @@ def compute_improvement_suggestions(pipeline, passenger: dict, current_prob: flo
     )
 
 
-def style_axes(ax):
+def _style_ax(ax, x_grid: bool = True):
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.grid(axis="x", linestyle="--", alpha=0.3)
+    ax.spines["left"].set_color("#E2E8F0")
+    ax.spines["bottom"].set_color("#E2E8F0")
+    if x_grid:
+        ax.grid(axis="x", linestyle="--", alpha=0.5, color="#E2E8F0")
     ax.set_axisbelow(True)
 
 
@@ -295,24 +471,24 @@ def _init_prediction_state() -> None:
 
 
 def render_predictor_page() -> None:
-    st.markdown("<h1 style='margin-bottom:0.1rem;'>Satisfaction Predictor</h1>", unsafe_allow_html=True)
-    st.caption(
-        "Build a passenger profile and get a live satisfaction probability "
-        "from the tuned Random Forest. The key-driver chart shows which features "
-        "move the prediction the most for this specific passenger."
+    _hero(
+        "Satisfaction Predictor",
+        "Build a passenger profile and get a live prediction from the tuned Random Forest. "
+        "The key-driver chart shows what moves the probability for this specific passenger.",
     )
 
     _init_prediction_state()
     pipeline, load_mode = load_model()
     baseline = compute_baseline_passenger()
 
-    st.markdown("**Quick-fill example profiles:**")
+    # preset quick-fill buttons
+    _sec_head("Quick-fill example profiles")
     p_cols = st.columns(len(PRESET_PROFILES))
     for col_ui, name in zip(p_cols, PRESET_PROFILES):
         with col_ui:
             st.button(name, key=f"btn_{name}", on_click=_apply_preset, args=(name,))
 
-    st.divider()
+    st.markdown("<div style='margin-top:0.6rem;'></div>", unsafe_allow_html=True)
 
     left_col, right_col = st.columns([1.3, 1.0], gap="large")
 
@@ -356,13 +532,13 @@ def render_predictor_page() -> None:
                 (o1 if i % 2 == 0 else o2).slider(label, min_value=min_v, max_value=5, key=f"p_{col}")
 
     passenger = {
-        "Gender":                      st.session_state["p_Gender"],
-        "Customer Type":               st.session_state["p_Customer Type"],
-        "Age":                         int(st.session_state["p_Age"]),
-        "Type of Travel":              st.session_state["p_Type of Travel"],
-        "Class":                       st.session_state["p_Class"],
-        "Flight Distance":             int(st.session_state["p_Flight Distance"]),
-        "Arrival Delay in Minutes":    float(st.session_state.get("p_Arrival Delay in Minutes") or 0),
+        "Gender":                   st.session_state["p_Gender"],
+        "Customer Type":            st.session_state["p_Customer Type"],
+        "Age":                      int(st.session_state["p_Age"]),
+        "Type of Travel":           st.session_state["p_Type of Travel"],
+        "Class":                    st.session_state["p_Class"],
+        "Flight Distance":          int(st.session_state["p_Flight Distance"]),
+        "Arrival Delay in Minutes": float(st.session_state.get("p_Arrival Delay in Minutes") or 0),
         **{col: int(st.session_state[f"p_{col}"]) for col in RATING_COLS},
     }
 
@@ -371,7 +547,7 @@ def render_predictor_page() -> None:
     confidence   = prob_satisfied if is_satisfied else (1.0 - prob_satisfied)
 
     with right_col:
-        st.subheader("Prediction Result")
+        # verdict card
         card_cls    = "verdict-satisfied" if is_satisfied else "verdict-dissatisfied"
         verdict_txt = "Satisfied" if is_satisfied else "Neutral or Dissatisfied"
         st.markdown(
@@ -379,55 +555,59 @@ def render_predictor_page() -> None:
             <div class="verdict-card {card_cls}">
                 <p class="verdict-title">{verdict_txt}</p>
                 <p class="verdict-sub">
-                    Satisfaction probability: <strong>{prob_satisfied*100:.1f}%</strong>
-                    &nbsp;·&nbsp; Model confidence: <strong>{confidence*100:.1f}%</strong>
+                    Model confidence: <strong>{confidence*100:.1f}%</strong>
                 </p>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-        st.progress(float(np.clip(prob_satisfied, 0.0, 1.0)))
+        # circular gauge
+        _prob_gauge(prob_satisfied, is_satisfied)
 
+        # three mini metrics
         m1, m2, m3 = st.columns(3)
-        m1.metric("Satisfied Prob.",     f"{prob_satisfied*100:.1f}%")
-        m2.metric("Dissatisfied Prob.",  f"{(1-prob_satisfied)*100:.1f}%")
+        m1.metric("Satisfied",    f"{prob_satisfied*100:.1f}%")
+        m2.metric("Dissatisfied", f"{(1-prob_satisfied)*100:.1f}%")
         active = [passenger[c] for c in RATING_COLS if passenger[c] > 0]
-        m3.metric("Avg. Service Rating", f"{np.mean(active):.2f}/5" if active else "—")
+        m3.metric("Avg. Rating",  f"{np.mean(active):.2f}/5" if active else "—")
 
         if passenger["Inflight wifi service"] == 0:
             st.info(
-                "Wifi N/A flag active. In the survey data, 99.7% of passengers "
-                "who marked wifi as N/A were satisfied — this flag is a strong positive signal."
+                "Wifi N/A flag active. 99.7% of passengers who marked wifi as N/A "
+                "were satisfied — this flag is a strong positive signal."
             )
 
-        st.markdown("#### Key Drivers")
-        st.caption("How much each feature shifts the satisfaction probability vs. a typical passenger.")
+        # key drivers chart
+        _sec_head("Key Drivers for This Passenger")
+        st.caption("Impact on satisfaction probability vs. a typical passenger.")
 
         top = drivers_df.head(8).iloc[::-1]
         fig, ax = plt.subplots(figsize=(6.0, 3.6))
         bar_colors = [TEAL if v >= 0 else CORAL for v in top["Impact (pp)"]]
-        labels = [f"{r['Feature']} ({r['Passenger Value']})" for _, r in top.iterrows()]
-        bars = ax.barh(labels, top["Impact (pp)"], color=bar_colors, height=0.62)
-        ax.axvline(0, color="#334155", linewidth=1.0)
+        labels = [f"{r['Feature']}  ({r['Passenger Value']})" for _, r in top.iterrows()]
+        bars   = ax.barh(labels, top["Impact (pp)"], color=bar_colors, height=0.60)
+        ax.axvline(0, color="#94A3B8", linewidth=1.1)
         ax.set_xlabel("Impact on satisfaction probability (pp)")
-        style_axes(ax)
+        _style_ax(ax)
         for bar, val in zip(bars, top["Impact (pp)"]):
-            offset = 0.5 if val >= 0 else -0.5
+            offset = 0.4 if val >= 0 else -0.4
             ax.text(val + offset, bar.get_y() + bar.get_height() / 2,
-                    f"{val:+.1f}", va="center", ha="left" if val >= 0 else "right",
-                    fontsize=8.5, color="#1E293B")
+                    f"{val:+.1f}", va="center",
+                    ha="left" if val >= 0 else "right",
+                    fontsize=8.5, color="#1E293B", fontweight="600")
         max_abs = max(float(top["Impact (pp)"].abs().max()), 5.0)
         ax.set_xlim(-max_abs * 1.3, max_abs * 1.3)
         fig.tight_layout()
-        st.pyplot(fig, use_container_width=True)
+        st.pyplot(fig, width='stretch')
         plt.close(fig)
 
+        # improvement suggestions
         if prob_satisfied < 0.90:
             suggestions = compute_improvement_suggestions(pipeline, passenger, prob_satisfied)
             if not suggestions.empty:
-                st.markdown("#### Highest-Leverage Service Improvements")
-                st.dataframe(suggestions, use_container_width=True, hide_index=True)
+                _sec_head("Highest-Leverage Service Improvements")
+                st.dataframe(suggestions, width='stretch', hide_index=True)
 
         if load_mode == "trained_live":
             st.caption("Model trained live in-session for environment compatibility.")
@@ -436,10 +616,10 @@ def render_predictor_page() -> None:
 # ─────────────────────────── page: Performance ────────────────────────────────
 
 def render_performance_page() -> None:
-    st.markdown("<h1 style='margin-bottom:0.1rem;'>Model Performance</h1>", unsafe_allow_html=True)
-    st.caption(
-        "All five pipelines evaluated with 5-fold Stratified Cross-Validation "
-        "and a held-out test set (25,976 passengers)."
+    _hero(
+        "Model Performance",
+        "Five pipelines evaluated with 5-fold Stratified Cross-Validation "
+        "and a held-out test set of 25,976 passengers.",
     )
 
     metrics = load_metrics()
@@ -458,11 +638,12 @@ def render_performance_page() -> None:
     k3.metric("Test F1",       f"{best['test_f1']:.4f}")
     k4.metric("Test ROC-AUC",  f"{best['test_roc_auc']:.4f}")
     k5.metric("OOB Accuracy",  f"{best.get('oob_score', 0)*100:.2f}%")
-    st.divider()
 
-    # section 1 — comparison table + bar chart
+    st.markdown("<div style='margin-top:0.6rem;'></div>", unsafe_allow_html=True)
+
+    # ── section 1: comparison table + bar ──
     st.markdown('<span class="section-label">1 / 3 — Metrics</span>', unsafe_allow_html=True)
-    st.markdown("#### Model Comparison")
+    _sec_head("Model Comparison")
 
     rows = [
         {
@@ -488,7 +669,7 @@ def render_performance_page() -> None:
             color="#DCFCE7",
         )
         .highlight_min(subset=["Train-CV Gap"], color="#DCFCE7"),
-        use_container_width=True,
+        width='stretch',
         hide_index=True,
     )
 
@@ -504,9 +685,9 @@ def render_performance_page() -> None:
             .sort_values(metric_choice, ascending=(metric_choice == "Train-CV Gap"))
         )
         fig, ax = plt.subplots(figsize=(7, 3.4))
-        colors = [MODEL_COLORS.get(m, NAVY) for m in plot_df["Model"]]
-        bars   = ax.barh(plot_df["Model"], plot_df[metric_choice], color=colors, height=0.56)
-        style_axes(ax)
+        colors  = [MODEL_COLORS.get(m, NAVY) for m in plot_df["Model"]]
+        bars    = ax.barh(plot_df["Model"], plot_df[metric_choice], color=colors, height=0.56)
+        _style_ax(ax)
         ax.set_xlabel(metric_choice)
         if metric_choice != "Train-CV Gap":
             ax.set_xlim(
@@ -517,11 +698,11 @@ def render_performance_page() -> None:
             ax.text(val + 0.001, bar.get_y() + bar.get_height() / 2,
                     f"{val:.4f}", va="center", fontsize=9, fontweight="bold", color="#0F172A")
         fig.tight_layout()
-        st.pyplot(fig, use_container_width=True)
+        st.pyplot(fig, width='stretch')
         plt.close(fig)
 
     with col_notes:
-        st.markdown("#### Key Takeaways")
+        _sec_head("Key Takeaways")
         dt_def = models_data["Decision Tree"]
         dt_tun = models_data["Decision Tree (Tuned)"]
         st.markdown(
@@ -542,9 +723,9 @@ def render_performance_page() -> None:
 
     st.divider()
 
-    # section 2 — ROC & PR curves
+    # ── section 2: ROC & PR curves ──
     st.markdown('<span class="section-label">2 / 3 — Curves</span>', unsafe_allow_html=True)
-    st.markdown("#### ROC & Precision-Recall Curves")
+    _sec_head("ROC & Precision-Recall Curves")
 
     selected_models = st.multiselect(
         "Select models to overlay:",
@@ -584,22 +765,24 @@ def render_performance_page() -> None:
                         alpha=0.4, label=f"Baseline ({meta['positive_rate_test']:.2f})",
                     )
                     ax.set_ylim(0.4, 1.02)
-                ax.set_title(title, fontweight="bold")
+                ax.set_title(title, fontweight="bold", pad=10)
                 ax.set_xlabel(x_label)
                 ax.set_ylabel(y_label)
-                ax.grid(True, linestyle="--", alpha=0.25)
-                ax.legend(loc=legend_loc, fontsize=8, frameon=True)
+                ax.grid(True, linestyle="--", alpha=0.4, color="#E2E8F0")
+                ax.legend(loc=legend_loc, fontsize=8, frameon=True, framealpha=0.9)
                 ax.spines["top"].set_visible(False)
                 ax.spines["right"].set_visible(False)
+                ax.spines["left"].set_color("#E2E8F0")
+                ax.spines["bottom"].set_color("#E2E8F0")
                 fig.tight_layout()
-                st.pyplot(fig, use_container_width=True)
+                st.pyplot(fig, width='stretch')
                 plt.close(fig)
 
     st.divider()
 
-    # section 3 — confusion matrix + feature importance
+    # ── section 3: confusion matrix + feature importance ──
     st.markdown('<span class="section-label">3 / 3 — Confusion Matrix & Feature Importance</span>', unsafe_allow_html=True)
-    st.markdown("#### Confusion Matrix & Feature Importance")
+    _sec_head("Confusion Matrix & Feature Importance")
 
     cm_col, fi_col = st.columns([1.0, 1.3], gap="large")
 
@@ -609,22 +792,22 @@ def render_performance_page() -> None:
             list(models_data.keys()),
             index=list(models_data.keys()).index(best_name),
         )
-        cm = np.array(models_data[cm_model]["confusion_matrix"])
-        cm_pct  = cm / cm.sum(axis=1, keepdims=True) * 100.0
-        annot   = np.array([[f"{cm[r,c]:,}\n({cm_pct[r,c]:.1f}%)" for c in range(2)] for r in range(2)])
+        cm     = np.array(models_data[cm_model]["confusion_matrix"])
+        cm_pct = cm / cm.sum(axis=1, keepdims=True) * 100.0
+        annot  = np.array([[f"{cm[r,c]:,}\n({cm_pct[r,c]:.1f}%)" for c in range(2)] for r in range(2)])
 
         fig, ax = plt.subplots(figsize=(5, 4.0))
         sns.heatmap(
             cm, annot=annot, fmt="", cmap="Blues", cbar=False,
             xticklabels=["Neutral/Dissatisfied", "Satisfied"],
             yticklabels=["Neutral/Dissatisfied", "Satisfied"],
-            linewidths=1.0, ax=ax,
+            linewidths=1.5, linecolor="#E2E8F0", ax=ax,
         )
         ax.set_xlabel("Predicted", fontweight="bold")
         ax.set_ylabel("Actual",    fontweight="bold")
-        ax.set_title(cm_model, fontweight="bold")
+        ax.set_title(cm_model, fontweight="bold", pad=10)
         fig.tight_layout()
-        st.pyplot(fig, use_container_width=True)
+        st.pyplot(fig, width='stretch')
         plt.close(fig)
 
         tn, fp, fn, tp = cm.ravel()
@@ -648,34 +831,34 @@ def render_performance_page() -> None:
                     xerr=fi_df["importance_std"], color=TEAL,
                     ecolor="#334155", capsize=3, height=0.62)
             ax.set_xlabel("Mean ROC-AUC drop when shuffled")
-            ax.set_title("Permutation Feature Importance", fontweight="bold")
+            ax.set_title("Permutation Feature Importance", fontweight="bold", pad=10)
         else:
             fi_df = pd.DataFrame(metrics["feature_importance_mdi"]).head(top_n).iloc[::-1]
             fig, ax = plt.subplots(figsize=(6.6, 4.4))
             ax.barh(fi_df["feature"], fi_df["importance"], color=NAVY, height=0.62)
             ax.set_xlabel("Mean Decrease in Impurity (normalised)")
-            ax.set_title("Random Forest MDI Feature Importance", fontweight="bold")
+            ax.set_title("MDI Feature Importance (Random Forest)", fontweight="bold", pad=10)
 
-        style_axes(ax)
+        _style_ax(ax)
         fig.tight_layout()
-        st.pyplot(fig, use_container_width=True)
+        st.pyplot(fig, width='stretch')
         plt.close(fig)
 
 
 # ─────────────────────────── page: Insights ───────────────────────────────────
 
 def render_insights_page() -> None:
-    st.markdown("<h1 style='margin-bottom:0.1rem;'>Passenger Insights</h1>", unsafe_allow_html=True)
-    st.caption(
-        "Satisfaction patterns across passenger segments, service rating analysis, "
-        "and unsupervised K-Means clustering of the training set."
+    _hero(
+        "Passenger Insights",
+        "Satisfaction patterns across segments, service rating analysis, "
+        "and unsupervised K-Means clustering of 103,904 passengers.",
     )
 
     df = load_train_data()
 
     # ── section 1: by segment ──
     st.markdown('<span class="section-label">1 / 3 — By Segment</span>', unsafe_allow_html=True)
-    st.markdown("#### Satisfaction Rate by Passenger Segment")
+    _sec_head("Satisfaction Rate by Passenger Segment")
 
     seg_cols = st.columns(2, gap="large")
     for idx, seg in enumerate(["Class", "Type of Travel", "Customer Type", "Gender"]):
@@ -689,22 +872,23 @@ def render_insights_page() -> None:
             summary["pct"] = summary["mean"] * 100
             fig, ax = plt.subplots(figsize=(6, 2.8))
             bars = ax.barh(summary[seg], summary["pct"], color=NAVY, height=0.52)
-            ax.set_xlim(0, 108)
+            ax.set_xlim(0, 110)
             ax.set_xlabel("% Satisfied")
-            ax.set_title(f"Satisfaction Rate by {seg}", fontweight="bold")
-            style_axes(ax)
+            ax.set_title(f"by {seg}", fontweight="bold", pad=8)
+            _style_ax(ax)
             for bar, (_, r) in zip(bars, summary.iterrows()):
                 ax.text(r["pct"] + 1.2, bar.get_y() + bar.get_height() / 2,
-                        f"{r['pct']:.1f}%  (n={int(r['count']):,})", va="center", fontsize=8.5)
+                        f"{r['pct']:.1f}%  (n={int(r['count']):,})",
+                        va="center", fontsize=8.5, color="#334155")
             fig.tight_layout()
-            st.pyplot(fig, use_container_width=True)
+            st.pyplot(fig, width='stretch')
             plt.close(fig)
 
     st.divider()
 
     # ── section 2: service ratings ──
     st.markdown('<span class="section-label">2 / 3 — Service Ratings</span>', unsafe_allow_html=True)
-    st.markdown("#### Service Rating Patterns")
+    _sec_head("Service Rating Patterns")
 
     col_gap, col_drill = st.columns([1.3, 1.0], gap="large")
 
@@ -715,17 +899,17 @@ def render_insights_page() -> None:
             means = means.sort_values("gap", ascending=True)
             fig, ax = plt.subplots(figsize=(7, 5.4))
             y, h = np.arange(len(means)), 0.36
-            ax.barh(y + h / 2, means["satisfied"],               height=h, label="Satisfied",            color=TEAL)
-            ax.barh(y - h / 2, means["neutral or dissatisfied"], height=h, label="Neutral/Dissatisfied", color="#94A3B8")
+            ax.barh(y + h / 2, means["satisfied"],               height=h, label="Satisfied",            color=TEAL,     alpha=0.9)
+            ax.barh(y - h / 2, means["neutral or dissatisfied"], height=h, label="Neutral/Dissatisfied", color="#94A3B8", alpha=0.9)
             ax.set_yticks(y)
             ax.set_yticklabels(means.index)
-            ax.set_xlim(0, 5.3)
+            ax.set_xlim(0, 5.5)
             ax.set_xlabel("Average Rating (0–5)")
-            ax.set_title("Service Ratings by Satisfaction — sorted by gap", fontweight="bold")
-            ax.legend(loc="lower right")
-            style_axes(ax)
+            ax.set_title("Service Ratings by Satisfaction — sorted by gap", fontweight="bold", pad=10)
+            ax.legend(loc="lower right", framealpha=0.9)
+            _style_ax(ax)
             fig.tight_layout()
-            st.pyplot(fig, use_container_width=True)
+            st.pyplot(fig, width='stretch')
             plt.close(fig)
 
     with col_drill:
@@ -738,20 +922,22 @@ def render_insights_page() -> None:
         fig, ax = plt.subplots(figsize=(5.4, 3.8))
         colors = [AMBER if s == 0 else NAVY for s in by_score[chosen]]
         bars = ax.bar(by_score[chosen].astype(str), by_score["pct"], color=colors, width=0.6)
-        ax.set_ylim(0, 115)
+        ax.set_ylim(0, 118)
         ax.set_xlabel("Rating  (0 = Not Applicable)")
         ax.set_ylabel("% Satisfied")
-        ax.set_title(f"{chosen}: % Satisfied per Rating", fontweight="bold")
+        ax.set_title(f"{chosen}", fontweight="bold", pad=10)
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
-        ax.grid(axis="y", linestyle="--", alpha=0.3)
+        ax.spines["left"].set_color("#E2E8F0")
+        ax.spines["bottom"].set_color("#E2E8F0")
+        ax.grid(axis="y", linestyle="--", alpha=0.5, color="#E2E8F0")
         ax.set_axisbelow(True)
         for bar, (_, r) in zip(bars, by_score.iterrows()):
             ax.text(bar.get_x() + bar.get_width() / 2, r["pct"] + 2,
                     f"{r['pct']:.1f}%\n(n={int(r['count']):,})",
-                    ha="center", va="bottom", fontsize=8)
+                    ha="center", va="bottom", fontsize=8, color="#334155")
         fig.tight_layout()
-        st.pyplot(fig, use_container_width=True)
+        st.pyplot(fig, width='stretch')
         plt.close(fig)
         if chosen in FLAG_MAP:
             st.caption(f"Amber bar = N/A responses, captured by the `{FLAG_MAP[chosen]}` flag.")
@@ -760,12 +946,12 @@ def render_insights_page() -> None:
 
     # ── section 3: clustering ──
     st.markdown('<span class="section-label">3 / 3 — Passenger Clusters</span>', unsafe_allow_html=True)
-    st.markdown("#### K-Means Clustering")
+    _sec_head("K-Means Clustering")
     st.markdown(
         "K-Means groups passengers by service ratings and travel characteristics "
         "without using the satisfaction label. The silhouette score measures how well "
-        "each passenger fits its assigned cluster vs. the nearest other cluster — "
-        "values above 0.50 are strong; most real-world datasets land in the 0.20–0.45 range."
+        "each passenger fits its cluster — values above 0.50 are strong; "
+        "most real-world datasets land in the 0.20–0.45 range."
     )
 
     k_choice = st.slider("Number of clusters (k)", min_value=2, max_value=7, value=4)
@@ -779,10 +965,12 @@ def render_insights_page() -> None:
     cluster_colors = {c: palette[i] for i, c in enumerate(cluster_names)}
 
     ki1, ki2, ki3, ki4 = st.columns(4)
-    ki1.metric("Clusters (k)",          n_clusters)
-    ki2.metric("Silhouette Score",      f"{final_sil:.4f}")
-    ki3.metric("Best k (silhouette)",   best_k)
-    ki4.metric("Passengers analysed",   f"{len(result_df):,}")
+    ki1.metric("Clusters (k)",         n_clusters)
+    ki2.metric("Silhouette Score",     f"{final_sil:.4f}")
+    ki3.metric("Best k (silhouette)",  best_k)
+    ki4.metric("Passengers analysed",  f"{len(result_df):,}")
+
+    st.markdown("<div style='margin-top:0.6rem;'></div>", unsafe_allow_html=True)
 
     tab_sel, tab_prof, tab_pca = st.tabs(["Cluster Selection", "Cluster Profiles", "2D Projection (PCA)"])
 
@@ -790,15 +978,18 @@ def render_insights_page() -> None:
         el_col, sil_col = st.columns(2, gap="large")
         with el_col:
             fig, ax = plt.subplots(figsize=(5.5, 3.8))
-            ax.plot(ks, inertias, marker="o", color=NAVY, linewidth=2)
+            ax.plot(ks, inertias, marker="o", color=NAVY, linewidth=2.2,
+                    markerfacecolor=TEAL, markersize=7)
             ax.set_xlabel("Number of clusters (k)")
             ax.set_ylabel("Inertia (WCSS)")
-            ax.set_title("Elbow Method", fontweight="bold")
+            ax.set_title("Elbow Method", fontweight="bold", pad=10)
             ax.spines["top"].set_visible(False)
             ax.spines["right"].set_visible(False)
-            ax.grid(linestyle="--", alpha=0.3)
+            ax.spines["left"].set_color("#E2E8F0")
+            ax.spines["bottom"].set_color("#E2E8F0")
+            ax.grid(linestyle="--", alpha=0.5, color="#E2E8F0")
             fig.tight_layout()
-            st.pyplot(fig, use_container_width=True)
+            st.pyplot(fig, width='stretch')
             plt.close(fig)
 
         with sil_col:
@@ -807,20 +998,22 @@ def render_insights_page() -> None:
             ax.bar(ks, sil_scores, color=bar_colors, width=0.6)
             ax.set_xlabel("Number of clusters (k)")
             ax.set_ylabel("Silhouette Score")
-            ax.set_title(f"Silhouette Scores  (best = k={best_k})", fontweight="bold")
+            ax.set_title(f"Silhouette Scores  (best = k={best_k})", fontweight="bold", pad=10)
             ax.spines["top"].set_visible(False)
             ax.spines["right"].set_visible(False)
-            ax.grid(axis="y", linestyle="--", alpha=0.3)
+            ax.spines["left"].set_color("#E2E8F0")
+            ax.spines["bottom"].set_color("#E2E8F0")
+            ax.grid(axis="y", linestyle="--", alpha=0.5, color="#E2E8F0")
             ax.set_axisbelow(True)
             for x, y in zip(ks, sil_scores):
-                ax.text(x, y + 0.002, f"{y:.3f}", ha="center", va="bottom", fontsize=8.5)
+                ax.text(x, y + 0.002, f"{y:.3f}", ha="center", va="bottom", fontsize=8.5, fontweight="600")
             fig.tight_layout()
-            st.pyplot(fig, use_container_width=True)
+            st.pyplot(fig, width='stretch')
             plt.close(fig)
 
         st.info(
             f"Silhouette analysis suggests k = {best_k} as the best number of clusters "
-            f"(score: {max(sil_scores):.3f}). Use the slider above to explore other values of k."
+            f"(score: {max(sil_scores):.3f}). Use the slider above to explore other values."
         )
 
     with tab_prof:
@@ -828,17 +1021,15 @@ def render_insights_page() -> None:
             result_df.groupby("Cluster")["satisfied_flag"]
             .mean().mul(100).rename("% Satisfied")
         )
-        avg_stats  = result_df.groupby("Cluster")[["Age", "Flight Distance", "Arrival Delay in Minutes"]].mean().round(1)
-        class_mode = result_df.groupby("Cluster")["Class"].agg(lambda x: x.value_counts().index[0]).rename("Dominant Class")
+        avg_stats   = result_df.groupby("Cluster")[["Age", "Flight Distance", "Arrival Delay in Minutes"]].mean().round(1)
+        class_mode  = result_df.groupby("Cluster")["Class"].agg(lambda x: x.value_counts().index[0]).rename("Dominant Class")
         travel_mode = result_df.groupby("Cluster")["Type of Travel"].agg(lambda x: x.value_counts().index[0]).rename("Dominant Travel")
-        counts     = result_df["Cluster"].value_counts().rename("N")
+        counts      = result_df["Cluster"].value_counts().rename("N")
 
         profile = pd.concat([counts, sat_rate, avg_stats, class_mode, travel_mode], axis=1).reset_index()
-        st.markdown("**Cluster Summary**")
         st.dataframe(
             profile.style.background_gradient(subset=["% Satisfied"], cmap="RdYlGn", vmin=0, vmax=100),
-            use_container_width=True,
-            hide_index=True,
+            width='stretch', hide_index=True,
         )
 
         p1, p2 = st.columns(2, gap="large")
@@ -849,15 +1040,15 @@ def render_insights_page() -> None:
                 sat_df["Cluster"], sat_df["% Satisfied"],
                 color=[cluster_colors[c] for c in sat_df["Cluster"]], height=0.55,
             )
-            ax.set_xlim(0, 108)
+            ax.set_xlim(0, 110)
             ax.set_xlabel("% Satisfied")
-            ax.set_title("Satisfaction Rate by Cluster", fontweight="bold")
-            style_axes(ax)
+            ax.set_title("Satisfaction Rate by Cluster", fontweight="bold", pad=10)
+            _style_ax(ax)
             for bar, val in zip(bars, sat_df["% Satisfied"]):
                 ax.text(val + 1, bar.get_y() + bar.get_height() / 2,
-                        f"{val:.1f}%", va="center", fontsize=9)
+                        f"{val:.1f}%", va="center", fontsize=9, fontweight="600")
             fig.tight_layout()
-            st.pyplot(fig, use_container_width=True)
+            st.pyplot(fig, width='stretch')
             plt.close(fig)
 
         with p2:
@@ -868,24 +1059,26 @@ def render_insights_page() -> None:
             ]
             avg_svc = result_df.groupby("Cluster")[top_services].mean()
             fig, ax = plt.subplots(figsize=(5.5, 3.6))
-            x = np.arange(len(top_services))
+            x     = np.arange(len(top_services))
             width = 0.8 / n_clusters
             for i, cluster in enumerate(cluster_names):
                 offset = (i - n_clusters / 2 + 0.5) * width
                 ax.bar(x + offset, avg_svc.loc[cluster], width=width * 0.9,
-                       label=cluster, color=cluster_colors[cluster])
+                       label=cluster, color=cluster_colors[cluster], alpha=0.9)
             ax.set_xticks(x)
             ax.set_xticklabels(top_services, rotation=35, ha="right", fontsize=7.5)
             ax.set_ylabel("Avg Rating (0–5)")
-            ax.set_title("Service Ratings per Cluster", fontweight="bold")
-            ax.set_ylim(0, 5.5)
-            ax.legend(title="Cluster", fontsize=8)
+            ax.set_title("Service Ratings per Cluster", fontweight="bold", pad=10)
+            ax.set_ylim(0, 5.6)
+            ax.legend(title="Cluster", fontsize=8, framealpha=0.9)
             ax.spines["top"].set_visible(False)
             ax.spines["right"].set_visible(False)
-            ax.grid(axis="y", linestyle="--", alpha=0.3)
+            ax.spines["left"].set_color("#E2E8F0")
+            ax.spines["bottom"].set_color("#E2E8F0")
+            ax.grid(axis="y", linestyle="--", alpha=0.5, color="#E2E8F0")
             ax.set_axisbelow(True)
             fig.tight_layout()
-            st.pyplot(fig, use_container_width=True)
+            st.pyplot(fig, width='stretch')
             plt.close(fig)
 
     with tab_pca:
@@ -894,23 +1087,24 @@ def render_insights_page() -> None:
             f"Each point is one passenger projected onto 2 principal components. "
             f"PC1 explains **{pca_var[0]*100:.1f}%** of variance, "
             f"PC2 explains **{pca_var[1]*100:.1f}%** (total: {sum(pca_var)*100:.1f}%). "
-            "PCA is used only for visualisation — the actual clusters were computed "
-            "in the full 17-dimensional feature space."
+            "PCA is used only for visualisation — clustering was done in the full 17-dimensional space."
         )
         sample = result_df.sample(min(8000, len(result_df)), random_state=42)
         fig, ax = plt.subplots(figsize=(9, 6))
         for cluster in cluster_names:
             sub = sample[sample["Cluster"] == cluster]
             ax.scatter(sub["PC1"], sub["PC2"], label=cluster,
-                       color=cluster_colors[cluster], alpha=0.3, s=6)
+                       color=cluster_colors[cluster], alpha=0.28, s=7)
         ax.set_xlabel(f"PC1 ({pca_var[0]*100:.1f}% variance)")
         ax.set_ylabel(f"PC2 ({pca_var[1]*100:.1f}% variance)")
-        ax.set_title(f"K-Means Clusters — PCA 2D Projection (k = {n_clusters})", fontweight="bold")
-        ax.legend(markerscale=4, fontsize=9, frameon=True)
+        ax.set_title(f"K-Means Clusters — PCA 2D Projection (k = {n_clusters})", fontweight="bold", pad=10)
+        ax.legend(markerscale=4, fontsize=9, frameon=True, framealpha=0.9)
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
+        ax.spines["left"].set_color("#E2E8F0")
+        ax.spines["bottom"].set_color("#E2E8F0")
         fig.tight_layout()
-        st.pyplot(fig, use_container_width=True)
+        st.pyplot(fig, width='stretch')
         plt.close(fig)
 
 
@@ -919,9 +1113,17 @@ def render_insights_page() -> None:
 def main() -> None:
     with st.sidebar:
         st.markdown(
-            "<h2 style='margin-bottom:0;'>Airline Satisfaction</h2>"
-            "<p style='font-size:0.8rem;margin-top:0.2rem;opacity:0.75;'>"
-            "Machine Learning · DHBW Mosbach</p>",
+            """
+            <div style="text-align:center;padding:1rem 0 1.2rem;">
+                <div style="font-size:2.6rem;line-height:1;margin-bottom:0.5rem;">✈</div>
+                <div style="font-size:1.1rem;font-weight:700;color:#fff;letter-spacing:0.01em;">
+                    Airline Satisfaction
+                </div>
+                <div style="font-size:0.73rem;color:rgba(255,255,255,0.55);margin-top:0.25rem;">
+                    ML Project · DHBW Mosbach
+                </div>
+            </div>
+            """,
             unsafe_allow_html=True,
         )
         st.divider()
@@ -946,9 +1148,8 @@ def main() -> None:
 
         st.divider()
         st.markdown(
-            "<p style='font-size:0.75rem;opacity:0.65;'>"
-            "scikit-learn · pandas · matplotlib<br>"
-            "seaborn · Streamlit</p>",
+            "<p style='font-size:0.72rem;opacity:0.5;text-align:center;'>"
+            "scikit-learn · pandas · matplotlib<br>seaborn · Streamlit</p>",
             unsafe_allow_html=True,
         )
 
